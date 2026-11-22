@@ -14,7 +14,8 @@ class Products extends Table{
   IntColumn get reorderLevel => integer()(); // The product reorder level column
   BoolColumn get isLowStock => boolean()(); // The product low stock status column
   TextColumn get description => text().nullable()(); // The product description column
-  TextColumn get productImage => text().nullable()(); // The product image column
+  TextColumn get imageUrl => text().nullable()(); // The product image column
+  TextColumn get imagePublicId => text().nullable()(); // The product image public ID column
   DateTimeColumn get createdAt => dateTime()(); // The product creation date column
   DateTimeColumn get updatedAt => dateTime()(); // The product update date column
 

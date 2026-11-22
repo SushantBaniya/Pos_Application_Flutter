@@ -1,11 +1,8 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/Screens/product_screen.dart';
 import 'package:pos_app/Screens/counter_screen.dart';
 import 'package:pos_app/Screens/billing_screen.dart';
-import 'package:pos_app/models/login.dart';
 import 'package:pos_app/notifiers/login_notifiers.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:pos_app/models/order.dart';
@@ -476,10 +473,6 @@ class _AddProductState extends ConsumerState<AddProduct> {
   }
 }
 
-extension on AsyncValue<LoginResponse?> {
-  get valueOrNull => null;
-}
-
 class AddCart extends ConsumerStatefulWidget {
   const AddCart({super.key});
 
@@ -590,12 +583,12 @@ class _AddCartState extends ConsumerState<AddCart> {
                                           children: [
                                             Expanded(
                                               child:
-                                                  product.product_image.isEmpty
+                                                  (product.image_url ?? '').isEmpty
                                                   ? const Icon(
                                                       Icons.inventory_2,
                                                     )
                                                   : Image.network(
-                                                      product.product_image,
+                                                      product.image_url ?? '',
                                                       errorBuilder: (_, _, _) =>
                                                           const Icon(
                                                             Icons.inventory_2,

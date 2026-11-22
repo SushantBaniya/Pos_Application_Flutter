@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 
 import 'package:pos_app/core/databases/app_database.dart';
@@ -9,10 +8,7 @@ class ProductRepository {
   final ProductApi remote;
   final ProductDao local;
 
-  ProductRepository({
-    required this.remote,
-    required this.local,
-  });
+  ProductRepository({required this.remote, required this.local});
 
   // READ LOCAL PRODUCTS
   Stream<List<Product>> watchProducts(int businessId) {
@@ -21,7 +17,9 @@ class ProductRepository {
 
   // FETCH FROM DJANGO AND SAVE TO SQLITE
   Future<void> refreshProducts(int businessId) async {
-    final remoteProducts = await remote.getProducts(businessId); // Replace with the actual business ID
+    final remoteProducts = await remote.getProducts(
+      businessId,
+    ); // Replace with the actual business ID
 
     final localProducts = remoteProducts.map((product) {
       return ProductsCompanion.insert(
@@ -36,9 +34,8 @@ class ProductRepository {
         reorderLevel: product.reorder_level,
         isLowStock: product.is_low_stock,
         description: Value(product.description),
-        productImage: Value(product.product_image),
         createdAt: product.is_created_at,
-        updatedAt: product.is_updated_at, 
+        updatedAt: product.is_updated_at,
       );
     }).toList();
 

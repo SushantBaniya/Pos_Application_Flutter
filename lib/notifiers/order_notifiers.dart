@@ -1,10 +1,13 @@
 import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/models/order.dart';
 import 'package:pos_app/notifiers/providers.dart';
 import 'package:pos_app/services/retrofit_all.dart';
 import 'package:pos_app/models/product.dart';
 import 'package:pos_app/models/counter.dart';
+import 'package:image_picker/image_picker.dart';
 
 class OrderNotifier extends AsyncNotifier<OrderResponse?> {
   @override
@@ -19,24 +22,28 @@ class OrderNotifier extends AsyncNotifier<OrderResponse?> {
       final response = await orderApi.createOrder(businessId, orderRequest);
       state = AsyncValue.data(response);
     } on SocketException catch (e) {
-      state = AsyncValue.error('No Internet connection: ${e.message}', StackTrace.current);
+      state = AsyncValue.error(
+        'No Internet connection: ${e.message}',
+        StackTrace.current,
+      );
     } catch (e) {
-      state = AsyncValue.error('Order creation failed: ${e.toString()}', StackTrace.current);
+      state = AsyncValue.error(
+        'Order creation failed: ${e.toString()}',
+        StackTrace.current,
+      );
     }
   }
 }
 
-final orderNotifierProvider = AsyncNotifierProvider<OrderNotifier, OrderResponse?>(
-  () => OrderNotifier(),
-);
+final orderNotifierProvider =
+    AsyncNotifierProvider<OrderNotifier, OrderResponse?>(() => OrderNotifier());
 
 final orderApiProvider = Provider<OrderListApi>((ref) {
   final dio = ref.read(dioClientProvider);
   return OrderListApi(dio);
 });
 
-
-final  productApiProvider = Provider<ProductApi>((ref) {
+final productApiProvider = Provider<ProductApi>((ref) {
   final dio = ref.read(dioClientProvider);
   return ProductApi(dio);
 });
@@ -54,30 +61,89 @@ class ProductNotifier extends AsyncNotifier<List<ProductResponse>?> {
       final response = await productApi.getProducts(businessId);
       state = AsyncValue.data(response);
     } on SocketException catch (e) {
-      state = AsyncValue.error('No Internet connection: ${e.message}', StackTrace.current);
+      state = AsyncValue.error(
+        'No Internet connection: ${e.message}',
+        StackTrace.current,
+      );
     } catch (e) {
-      state = AsyncValue.error('Failed to fetch products: ${e.toString()}', StackTrace.current);
+      state = AsyncValue.error(
+        'Failed to fetch products: ${e.toString()}',
+        StackTrace.current,
+      );
     }
   }
 
-  Future<void> createProduct(int businessId, ProductRequest productRequest) async {
+  Future<void> createProduct(
+    int businessId,
+    ProductRequest productRequest,
+  ) async {
     state = const AsyncValue.loading();
     try {
       final productApi = ref.read(productApiProvider);
-      final response = await productApi.createProduct(businessId, productRequest);
+      final response = await productApi.createProduct(
+        businessId,
+        productRequest,
+      );
       // After creating the product, you might want to fetch the updated list of products
-      await fetchProducts(businessId); // Optionally, you can return the newly created product
+      await fetchProducts(
+        businessId,
+      ); // Optionally, you can return the newly created product
     } on SocketException catch (e) {
-      state = AsyncValue.error('No Internet connection: ${e.message}', StackTrace.current);
+      state = AsyncValue.error(
+        'No Internet connection: ${e.message}',
+        StackTrace.current,
+      );
     } catch (e) {
-      state = AsyncValue.error('Failed to create product: ${e.toString()}', StackTrace.current);
+      state = AsyncValue.error(
+        'Failed to create product: ${e.toString()}',
+        StackTrace.current,
+      );
+    }
+  }
+
+  Future<void> uploadProductImage({
+    required int productId,
+    required int businessId,
+    required XFile image,
+  }) async {
+    try {
+      final productApi = ref.read(productApiProvider);
+
+      final multipartImage = await MultipartFile.fromFile(
+        image.path,
+        filename: image.name,
+      );
+
+      await productApi.uploadProductImage(productId, multipartImage);
+
+      // Refresh products to get the updated image URL.
+      await fetchProducts(businessId);
+    } catch (e) {
+      throw Exception('Failed to upload product image: $e');
+    }
+  }
+
+  Future<void> deleteProductImage({
+    required int productId,
+    required int businessId,
+  }) async {
+    try {
+      final productApi = ref.read(productApiProvider);
+
+      await productApi.deleteProductImage(productId);
+
+      // Refresh products after deletion.
+      await fetchProducts(businessId);
+    } catch (e) {
+      throw Exception('Failed to delete product image: $e');
     }
   }
 }
 
-final productNotifierProvider = AsyncNotifierProvider<ProductNotifier, List<ProductResponse>?>(
-  () => ProductNotifier(),
-);
+final productNotifierProvider =
+    AsyncNotifierProvider<ProductNotifier, List<ProductResponse>?>(
+      () => ProductNotifier(),
+    );
 
 class CounterNotifier extends AsyncNotifier<List<CounterResponse>?> {
   @override
@@ -92,23 +158,40 @@ class CounterNotifier extends AsyncNotifier<List<CounterResponse>?> {
       final response = await counterApi.getCounters(businessId);
       state = AsyncValue.data(response);
     } on SocketException catch (e) {
-      state = AsyncValue.error('No Internet connection: ${e.message}', StackTrace.current);
+      state = AsyncValue.error(
+        'No Internet connection: ${e.message}',
+        StackTrace.current,
+      );
     } catch (e) {
-      state = AsyncValue.error('Failed to fetch counters: ${e.toString()}', StackTrace.current);
+      state = AsyncValue.error(
+        'Failed to fetch counters: ${e.toString()}',
+        StackTrace.current,
+      );
     }
   }
 
-  Future<void> createCounter(CounterRequest counterRequest, int businessId) async {
+  Future<void> createCounter(
+    CounterRequest counterRequest,
+    int businessId,
+  ) async {
     state = const AsyncValue.loading();
     try {
       final counterApi = ref.read(counterApiProvider);
       await counterApi.createCounter(businessId, counterRequest);
       // After creating the counter, you might want to fetch the updated list of counters
-      await fetchCounters(businessId); // Optionally, you can return the newly created counter
+      await fetchCounters(
+        businessId,
+      ); // Optionally, you can return the newly created counter
     } on SocketException catch (e) {
-      state = AsyncValue.error('No Internet connection: ${e.message}', StackTrace.current);
+      state = AsyncValue.error(
+        'No Internet connection: ${e.message}',
+        StackTrace.current,
+      );
     } catch (e) {
-      state = AsyncValue.error('Failed to create counter: ${e.toString()}', StackTrace.current);
+      state = AsyncValue.error(
+        'Failed to create counter: ${e.toString()}',
+        StackTrace.current,
+      );
     }
   }
 }
@@ -118,20 +201,17 @@ final counterApiProvider = Provider<CounterApi>((ref) {
   return CounterApi(dio);
 });
 
-final counterNotifierProvider = AsyncNotifierProvider<CounterNotifier, List<CounterResponse>?>(
-  () => CounterNotifier(),
-);
-
+final counterNotifierProvider =
+    AsyncNotifierProvider<CounterNotifier, List<CounterResponse>?>(
+      () => CounterNotifier(),
+    );
 
 class CartNotifier extends Notifier<Map<int, int>> {
   @override
   Map<int, int> build() => {};
 
   void addProduct(ProductResponse product) {
-    state = {
-      ...state,
-      product.id: (state[product.id] ?? 0) + 1,
-    };
+    state = {...state, product.id: (state[product.id] ?? 0) + 1};
   }
 
   void removeProduct(ProductResponse product) {
@@ -141,10 +221,7 @@ class CartNotifier extends Notifier<Map<int, int>> {
       final updated = {...state}..remove(product.id);
       state = updated;
     } else {
-      state = {
-        ...state,
-        product.id: quantity - 1,
-      };
+      state = {...state, product.id: quantity - 1};
     }
   }
 
@@ -154,19 +231,14 @@ class CartNotifier extends Notifier<Map<int, int>> {
 
   List<Item> toOrderItems() {
     return state.entries
-        .map(
-          (entry) => Item(
-            product_id: entry.key,
-            quantity: entry.value,
-          ),
-        )
+        .map((entry) => Item(product_id: entry.key, quantity: entry.value))
         .toList();
   }
 }
 
-final cartNotifierProvider =
-    NotifierProvider<CartNotifier, Map<int, int>>(CartNotifier.new);
-
+final cartNotifierProvider = NotifierProvider<CartNotifier, Map<int, int>>(
+  CartNotifier.new,
+);
 
 class FetchOrderNotifier extends AsyncNotifier<List<Order>?> {
   @override
@@ -181,13 +253,20 @@ class FetchOrderNotifier extends AsyncNotifier<List<Order>?> {
       final response = await orderApi.getOrdersByCounter(businessId, counterId);
       state = AsyncValue.data(response);
     } on SocketException catch (e) {
-      state = AsyncValue.error('No Internet connection: ${e.message}', StackTrace.current);
+      state = AsyncValue.error(
+        'No Internet connection: ${e.message}',
+        StackTrace.current,
+      );
     } catch (e) {
-      state = AsyncValue.error('Failed to fetch orders: ${e.toString()}', StackTrace.current);
+      state = AsyncValue.error(
+        'Failed to fetch orders: ${e.toString()}',
+        StackTrace.current,
+      );
     }
   }
 }
 
-final fetchOrderNotifierProvider = AsyncNotifierProvider<FetchOrderNotifier, List<Order>?>(
-  () => FetchOrderNotifier(),
-);
+final fetchOrderNotifierProvider =
+    AsyncNotifierProvider<FetchOrderNotifier, List<Order>?>(
+      () => FetchOrderNotifier(),
+    );
