@@ -53,6 +53,25 @@ class ProductDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
+  Future<void> deleteMissingServerProducts(
+    int businessId,
+    Set<int> serverIds,
+  ) async {
+    if (serverIds.isEmpty) {
+      await (delete(products)
+            ..where((tbl) => tbl.businessId.equals(businessId)))
+          .go();
+      return;
+    }
+
+    await (delete(products)
+          ..where(
+            (tbl) => tbl.businessId.equals(businessId) &
+                tbl.serverId.isNotIn(serverIds),
+          ))
+        .go();
+  }
+
   // DELETE
   Future<int> deleteProduct(int id) {
     return (delete(products)

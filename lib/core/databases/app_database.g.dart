@@ -142,12 +142,23 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _productImageMeta = const VerificationMeta(
-    'productImage',
+  static const VerificationMeta _imageUrlMeta = const VerificationMeta(
+    'imageUrl',
   );
   @override
-  late final GeneratedColumn<String> productImage = GeneratedColumn<String>(
-    'product_image',
+  late final GeneratedColumn<String> imageUrl = GeneratedColumn<String>(
+    'image_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _imagePublicIdMeta = const VerificationMeta(
+    'imagePublicId',
+  );
+  @override
+  late final GeneratedColumn<String> imagePublicId = GeneratedColumn<String>(
+    'image_public_id',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -204,7 +215,8 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     reorderLevel,
     isLowStock,
     description,
-    productImage,
+    imageUrl,
+    imagePublicId,
     createdAt,
     updatedAt,
     isSynced,
@@ -311,12 +323,18 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         ),
       );
     }
-    if (data.containsKey('product_image')) {
+    if (data.containsKey('image_url')) {
       context.handle(
-        _productImageMeta,
-        productImage.isAcceptableOrUnknown(
-          data['product_image']!,
-          _productImageMeta,
+        _imageUrlMeta,
+        imageUrl.isAcceptableOrUnknown(data['image_url']!, _imageUrlMeta),
+      );
+    }
+    if (data.containsKey('image_public_id')) {
+      context.handle(
+        _imagePublicIdMeta,
+        imagePublicId.isAcceptableOrUnknown(
+          data['image_public_id']!,
+          _imagePublicIdMeta,
         ),
       );
     }
@@ -399,9 +417,13 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.string,
         data['${effectivePrefix}description'],
       ),
-      productImage: attachedDatabase.typeMapping.read(
+      imageUrl: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}product_image'],
+        data['${effectivePrefix}image_url'],
+      ),
+      imagePublicId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_public_id'],
       ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -437,7 +459,8 @@ class Product extends DataClass implements Insertable<Product> {
   final int reorderLevel;
   final bool isLowStock;
   final String? description;
-  final String? productImage;
+  final String? imageUrl;
+  final String? imagePublicId;
   final DateTime createdAt;
   final DateTime updatedAt;
   final bool isSynced;
@@ -454,7 +477,8 @@ class Product extends DataClass implements Insertable<Product> {
     required this.reorderLevel,
     required this.isLowStock,
     this.description,
-    this.productImage,
+    this.imageUrl,
+    this.imagePublicId,
     required this.createdAt,
     required this.updatedAt,
     required this.isSynced,
@@ -484,8 +508,11 @@ class Product extends DataClass implements Insertable<Product> {
     if (!nullToAbsent || description != null) {
       map['description'] = Variable<String>(description);
     }
-    if (!nullToAbsent || productImage != null) {
-      map['product_image'] = Variable<String>(productImage);
+    if (!nullToAbsent || imageUrl != null) {
+      map['image_url'] = Variable<String>(imageUrl);
+    }
+    if (!nullToAbsent || imagePublicId != null) {
+      map['image_public_id'] = Variable<String>(imagePublicId);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -515,9 +542,12 @@ class Product extends DataClass implements Insertable<Product> {
       description: description == null && nullToAbsent
           ? const Value.absent()
           : Value(description),
-      productImage: productImage == null && nullToAbsent
+      imageUrl: imageUrl == null && nullToAbsent
           ? const Value.absent()
-          : Value(productImage),
+          : Value(imageUrl),
+      imagePublicId: imagePublicId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imagePublicId),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       isSynced: Value(isSynced),
@@ -542,7 +572,8 @@ class Product extends DataClass implements Insertable<Product> {
       reorderLevel: serializer.fromJson<int>(json['reorderLevel']),
       isLowStock: serializer.fromJson<bool>(json['isLowStock']),
       description: serializer.fromJson<String?>(json['description']),
-      productImage: serializer.fromJson<String?>(json['productImage']),
+      imageUrl: serializer.fromJson<String?>(json['imageUrl']),
+      imagePublicId: serializer.fromJson<String?>(json['imagePublicId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       isSynced: serializer.fromJson<bool>(json['isSynced']),
@@ -564,7 +595,8 @@ class Product extends DataClass implements Insertable<Product> {
       'reorderLevel': serializer.toJson<int>(reorderLevel),
       'isLowStock': serializer.toJson<bool>(isLowStock),
       'description': serializer.toJson<String?>(description),
-      'productImage': serializer.toJson<String?>(productImage),
+      'imageUrl': serializer.toJson<String?>(imageUrl),
+      'imagePublicId': serializer.toJson<String?>(imagePublicId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'isSynced': serializer.toJson<bool>(isSynced),
@@ -584,7 +616,8 @@ class Product extends DataClass implements Insertable<Product> {
     int? reorderLevel,
     bool? isLowStock,
     Value<String?> description = const Value.absent(),
-    Value<String?> productImage = const Value.absent(),
+    Value<String?> imageUrl = const Value.absent(),
+    Value<String?> imagePublicId = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
     bool? isSynced,
@@ -601,7 +634,10 @@ class Product extends DataClass implements Insertable<Product> {
     reorderLevel: reorderLevel ?? this.reorderLevel,
     isLowStock: isLowStock ?? this.isLowStock,
     description: description.present ? description.value : this.description,
-    productImage: productImage.present ? productImage.value : this.productImage,
+    imageUrl: imageUrl.present ? imageUrl.value : this.imageUrl,
+    imagePublicId: imagePublicId.present
+        ? imagePublicId.value
+        : this.imagePublicId,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     isSynced: isSynced ?? this.isSynced,
@@ -628,9 +664,10 @@ class Product extends DataClass implements Insertable<Product> {
       description: data.description.present
           ? data.description.value
           : this.description,
-      productImage: data.productImage.present
-          ? data.productImage.value
-          : this.productImage,
+      imageUrl: data.imageUrl.present ? data.imageUrl.value : this.imageUrl,
+      imagePublicId: data.imagePublicId.present
+          ? data.imagePublicId.value
+          : this.imagePublicId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       isSynced: data.isSynced.present ? data.isSynced.value : this.isSynced,
@@ -652,7 +689,8 @@ class Product extends DataClass implements Insertable<Product> {
           ..write('reorderLevel: $reorderLevel, ')
           ..write('isLowStock: $isLowStock, ')
           ..write('description: $description, ')
-          ..write('productImage: $productImage, ')
+          ..write('imageUrl: $imageUrl, ')
+          ..write('imagePublicId: $imagePublicId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('isSynced: $isSynced')
@@ -674,7 +712,8 @@ class Product extends DataClass implements Insertable<Product> {
     reorderLevel,
     isLowStock,
     description,
-    productImage,
+    imageUrl,
+    imagePublicId,
     createdAt,
     updatedAt,
     isSynced,
@@ -695,7 +734,8 @@ class Product extends DataClass implements Insertable<Product> {
           other.reorderLevel == this.reorderLevel &&
           other.isLowStock == this.isLowStock &&
           other.description == this.description &&
-          other.productImage == this.productImage &&
+          other.imageUrl == this.imageUrl &&
+          other.imagePublicId == this.imagePublicId &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.isSynced == this.isSynced);
@@ -714,7 +754,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<int> reorderLevel;
   final Value<bool> isLowStock;
   final Value<String?> description;
-  final Value<String?> productImage;
+  final Value<String?> imageUrl;
+  final Value<String?> imagePublicId;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<bool> isSynced;
@@ -731,7 +772,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.reorderLevel = const Value.absent(),
     this.isLowStock = const Value.absent(),
     this.description = const Value.absent(),
-    this.productImage = const Value.absent(),
+    this.imageUrl = const Value.absent(),
+    this.imagePublicId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.isSynced = const Value.absent(),
@@ -749,7 +791,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     required int reorderLevel,
     required bool isLowStock,
     this.description = const Value.absent(),
-    this.productImage = const Value.absent(),
+    this.imageUrl = const Value.absent(),
+    this.imagePublicId = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.isSynced = const Value.absent(),
@@ -774,7 +817,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Expression<int>? reorderLevel,
     Expression<bool>? isLowStock,
     Expression<String>? description,
-    Expression<String>? productImage,
+    Expression<String>? imageUrl,
+    Expression<String>? imagePublicId,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<bool>? isSynced,
@@ -792,7 +836,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       if (reorderLevel != null) 'reorder_level': reorderLevel,
       if (isLowStock != null) 'is_low_stock': isLowStock,
       if (description != null) 'description': description,
-      if (productImage != null) 'product_image': productImage,
+      if (imageUrl != null) 'image_url': imageUrl,
+      if (imagePublicId != null) 'image_public_id': imagePublicId,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (isSynced != null) 'is_synced': isSynced,
@@ -812,7 +857,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Value<int>? reorderLevel,
     Value<bool>? isLowStock,
     Value<String?>? description,
-    Value<String?>? productImage,
+    Value<String?>? imageUrl,
+    Value<String?>? imagePublicId,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<bool>? isSynced,
@@ -830,7 +876,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       reorderLevel: reorderLevel ?? this.reorderLevel,
       isLowStock: isLowStock ?? this.isLowStock,
       description: description ?? this.description,
-      productImage: productImage ?? this.productImage,
+      imageUrl: imageUrl ?? this.imageUrl,
+      imagePublicId: imagePublicId ?? this.imagePublicId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       isSynced: isSynced ?? this.isSynced,
@@ -876,8 +923,11 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     if (description.present) {
       map['description'] = Variable<String>(description.value);
     }
-    if (productImage.present) {
-      map['product_image'] = Variable<String>(productImage.value);
+    if (imageUrl.present) {
+      map['image_url'] = Variable<String>(imageUrl.value);
+    }
+    if (imagePublicId.present) {
+      map['image_public_id'] = Variable<String>(imagePublicId.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -906,7 +956,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('reorderLevel: $reorderLevel, ')
           ..write('isLowStock: $isLowStock, ')
           ..write('description: $description, ')
-          ..write('productImage: $productImage, ')
+          ..write('imageUrl: $imageUrl, ')
+          ..write('imagePublicId: $imagePublicId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('isSynced: $isSynced')
@@ -939,7 +990,8 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   required int reorderLevel,
   required bool isLowStock,
   Value<String?> description,
-  Value<String?> productImage,
+  Value<String?> imageUrl,
+  Value<String?> imagePublicId,
   required DateTime createdAt,
   required DateTime updatedAt,
   Value<bool> isSynced,
@@ -957,7 +1009,8 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<int> reorderLevel,
   Value<bool> isLowStock,
   Value<String?> description,
-  Value<String?> productImage,
+  Value<String?> imageUrl,
+  Value<String?> imagePublicId,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<bool> isSynced,
@@ -1032,8 +1085,13 @@ class $$ProductsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get productImage => $composableBuilder(
-    column: $table.productImage,
+  ColumnFilters<String> get imageUrl => $composableBuilder(
+    column: $table.imageUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imagePublicId => $composableBuilder(
+    column: $table.imagePublicId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1122,8 +1180,13 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get productImage => $composableBuilder(
-    column: $table.productImage,
+  ColumnOrderings<String> get imageUrl => $composableBuilder(
+    column: $table.imageUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get imagePublicId => $composableBuilder(
+    column: $table.imagePublicId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -1196,8 +1259,11 @@ class $$ProductsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get productImage => $composableBuilder(
-    column: $table.productImage,
+  GeneratedColumn<String> get imageUrl =>
+      $composableBuilder(column: $table.imageUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get imagePublicId => $composableBuilder(
+    column: $table.imagePublicId,
     builder: (column) => column,
   );
 
@@ -1251,7 +1317,8 @@ class $$ProductsTableTableManager
                 Value<int> reorderLevel = const Value.absent(),
                 Value<bool> isLowStock = const Value.absent(),
                 Value<String?> description = const Value.absent(),
-                Value<String?> productImage = const Value.absent(),
+                Value<String?> imageUrl = const Value.absent(),
+                Value<String?> imagePublicId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<bool> isSynced = const Value.absent(),
@@ -1268,7 +1335,8 @@ class $$ProductsTableTableManager
                 reorderLevel: reorderLevel,
                 isLowStock: isLowStock,
                 description: description,
-                productImage: productImage,
+                imageUrl: imageUrl,
+                imagePublicId: imagePublicId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 isSynced: isSynced,
@@ -1287,7 +1355,8 @@ class $$ProductsTableTableManager
                 required int reorderLevel,
                 required bool isLowStock,
                 Value<String?> description = const Value.absent(),
-                Value<String?> productImage = const Value.absent(),
+                Value<String?> imageUrl = const Value.absent(),
+                Value<String?> imagePublicId = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<bool> isSynced = const Value.absent(),
@@ -1304,7 +1373,8 @@ class $$ProductsTableTableManager
                 reorderLevel: reorderLevel,
                 isLowStock: isLowStock,
                 description: description,
-                productImage: productImage,
+                imageUrl: imageUrl,
+                imagePublicId: imagePublicId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 isSynced: isSynced,

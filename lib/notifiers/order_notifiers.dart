@@ -8,6 +8,8 @@ import 'package:pos_app/services/retrofit_all.dart';
 import 'package:pos_app/models/product.dart';
 import 'package:pos_app/models/counter.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:pos_app/notifiers/database_provider.dart';
+import 'package:pos_app/core/databases/app_database.dart';
 
 class OrderNotifier extends AsyncNotifier<OrderResponse?> {
   @override
@@ -55,23 +57,49 @@ class ProductNotifier extends AsyncNotifier<List<ProductResponse>?> {
   }
 
   Future<void> fetchProducts(int businessId) async {
-    state = const AsyncValue.loading();
+    final repository = ref.read(productRepositoryProvider);
+    var hasCachedProducts = false;
+
+    // Show the cached catalog immediately, including when the API is offline.
     try {
-      final productApi = ref.read(productApiProvider);
-      final response = await productApi.getProducts(businessId);
+      final cachedProducts = await repository.watchProducts(businessId).first;
+      state = AsyncValue.data(cachedProducts.map(_toProductResponse).toList());
+      hasCachedProducts = true;
+    } catch (_) {
+      state = const AsyncValue.data(<ProductResponse>[]);
+    }
+
+    try {
+      final response = await repository.refreshProducts(businessId);
       state = AsyncValue.data(response);
-    } on SocketException catch (e) {
-      state = AsyncValue.error(
-        'No Internet connection: ${e.message}',
-        StackTrace.current,
-      );
     } catch (e) {
-      state = AsyncValue.error(
-        'Failed to fetch products: ${e.toString()}',
-        StackTrace.current,
-      );
+      // Keep cached products visible if refreshing the server fails.
+      if (!hasCachedProducts) {
+        state = AsyncValue.error(
+          'Failed to fetch products: ${e.toString()}',
+          StackTrace.current,
+        );
+      }
     }
   }
+
+  ProductResponse _toProductResponse(Product product) => ProductResponse(
+    id: product.serverId ?? product.id,
+    name: product.name,
+    category: product.category,
+    unit_price: product.unitPrice,
+    cost_price: product.costPrice,
+    sku: product.sku,
+    business_id: product.businessId,
+    quantity: product.quantity,
+    reorder_level: product.reorderLevel,
+    is_low_stock: product.isLowStock,
+    description: product.description,
+    image_url: product.imageUrl,
+    image_public_id: product.imagePublicId,
+    is_created_at: product.createdAt,
+    is_updated_at: product.updatedAt,
+  );
 
   Future<void> createProduct(
     int businessId,
@@ -80,7 +108,7 @@ class ProductNotifier extends AsyncNotifier<List<ProductResponse>?> {
     state = const AsyncValue.loading();
     try {
       final productApi = ref.read(productApiProvider);
-      final response = await productApi.createProduct(
+      await productApi.createProduct(
         businessId,
         productRequest,
       );

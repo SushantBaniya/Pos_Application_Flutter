@@ -1,10 +1,11 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/core/databases/app_database.dart';
-import 'package:pos_app/core/databases/product_dao.dart';
+import 'package:pos_app/core/databases/product_DAO.dart';
 import 'package:pos_app/notifiers/login_notifiers.dart';
-import 'package:pos_app/notifiers/order_notifiers.dart';
+import 'package:pos_app/notifiers/providers.dart';
 import 'package:pos_app/Repository/product_repo.dart';
+import 'package:pos_app/services/retrofit_all.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
   final database = AppDatabase();
@@ -31,7 +32,7 @@ final localProductProvider = StreamProvider.autoDispose<List<Product>>((ref) {
 });
 
 final productRepositoryProvider = Provider<ProductRepository>((ref) {
-  final productApi = ref.watch(productApiProvider);
+  final productApi = ProductApi(ref.watch(dioClientProvider));
   final productDao = ref.watch(productDaoProvider);
   return ProductRepository(remote: productApi, local: productDao);
 });

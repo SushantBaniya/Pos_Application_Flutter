@@ -14,7 +14,24 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(): super(_openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (migrator) async {
+      await migrator.createAll();
+    },
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) {
+        await migrator.addColumn(products, products.imageUrl);
+        await migrator.addColumn(products, products.imagePublicId);
+        await customStatement(
+          'UPDATE products SET image_url = product_image '
+          'WHERE image_url IS NULL',
+        );
+      }
+    },
+  );
 }
 
 LazyDatabase _openConnection() { // lazy database connection to ensure the database is only opened when needed or first accessed, improving performance and resource usage.
