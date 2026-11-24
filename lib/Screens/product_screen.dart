@@ -14,6 +14,34 @@ class ProductScreen extends ConsumerStatefulWidget {
 
 class _ProductScreenState extends ConsumerState<ProductScreen> {
   final ImagePicker _imagePicker = ImagePicker();
+  bool _isSyncing = false;
+
+  Future<void> _syncProducts() async {
+    if (_isSyncing) return;
+
+    final businessId = ref.read(loginNotifierProvider).value?.business_id;
+    if (businessId == null || businessId == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Business ID is not available.')),
+      );
+      return;
+    }
+
+    setState(() => _isSyncing = true);
+    final succeeded = await ref
+        .read(productNotifierProvider.notifier)
+        .syncProducts(businessId);
+    if (!mounted) return;
+
+    setState(() => _isSyncing = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          succeeded ? 'Products synced successfully.' : 'Product sync failed.',
+        ),
+      ),
+    );
+  }
 
   // Select an image from the gallery.
   Future<void> _pickAndUploadImage(int productId) async {
@@ -245,6 +273,17 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
       appBar: AppBar(
         title: const Text('Products'),
         actions: [
+          IconButton(
+            tooltip: 'Sync products',
+            onPressed: _isSyncing ? null : _syncProducts,
+            icon: _isSyncing
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.sync),
+          ),
           IconButton(
             icon: const Icon(Icons.notifications),
             onPressed: () {},

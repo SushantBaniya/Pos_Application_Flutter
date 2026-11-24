@@ -83,6 +83,18 @@ class ProductNotifier extends AsyncNotifier<List<ProductResponse>?> {
     }
   }
 
+  Future<bool> syncProducts(int businessId) async {
+    try {
+      final response = await ref
+          .read(productRepositoryProvider)
+          .refreshProducts(businessId);
+      state = AsyncValue.data(response);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   ProductResponse _toProductResponse(Product product) => ProductResponse(
     id: product.serverId ?? product.id,
     name: product.name,
