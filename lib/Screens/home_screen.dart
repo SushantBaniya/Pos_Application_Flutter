@@ -9,6 +9,7 @@ import 'package:pos_app/models/order.dart';
 import 'package:pos_app/models/product.dart';
 import 'package:pos_app/notifiers/home_screen_notifiers.dart';
 import 'package:pos_app/notifiers/order_notifiers.dart';
+import 'package:pos_app/notifiers/ad_service_notifier.dart';
 
 class Options extends Notifier<int> {
   @override
@@ -481,6 +482,16 @@ class AddCart extends ConsumerStatefulWidget {
 }
 
 class _AddCartState extends ConsumerState<AddCart> {
+  bool _hasCoupon = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(rewardedAdProvider.notifier).loadAd();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final productsAsyncValue = ref.watch(productNotifierProvider);
@@ -493,6 +504,9 @@ class _AddCartState extends ConsumerState<AddCart> {
       return total + (product?.unit_price ?? 0.0) * entry.value;
     });
     final orderState = ref.watch(orderNotifierProvider);
+    final adState = ref.watch(rewardedAdProvider);
+    final discount = _hasCoupon ? 10.0 : 0.0; // Example discount value
+    final discountedTotal = cartTotal - discount;
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -651,7 +665,48 @@ class _AddCartState extends ConsumerState<AddCart> {
                                     }).toList(),
                                   ),
                           ),
+                          OutlinedButton.icon(
+                            onPressed: _hasCoupon || adState.isLoading || adState.isShowing
+                                ? null
+                                : () {
+                                    ref.read(rewardedAdProvider.notifier).showAd(
+                                      onRewardEarned: (reward) {
+                                        if (!mounted) return;
+                                        setState(() {
+                                          _hasCoupon = true;
+                                        });
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('Coupon applied!'),
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  },
+                            icon: const Icon(Icons.card_giftcard),
+                            label: Text(
+                              _hasCoupon
+                                  ? 'Coupon Applied'
+                                  : adState.isLoading
+                                      ? 'Loading Ad...'
+                                      : adState.isShowing
+                                          ? 'Ad Showing...'
+                                          : 'Apply Coupon',
+                            ),
+                          ),
                           const Divider(height: 1),
+                          if (_hasCoupon)
+                            ListTile(
+                              dense: true,
+                              title: Text(
+                                'Discount:',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                              trailing: Text(
+                                '- Rs. ${discount.toStringAsFixed(2)}',
+                                style: TextStyle(color: Colors.green),
+                              ),
+                            ),
                           ListTile(
                             dense: true,
                             title: Text(
@@ -659,7 +714,7 @@ class _AddCartState extends ConsumerState<AddCart> {
                               style: TextStyle(fontWeight: FontWeight.bold),
                             ),
                             trailing: Text(
-                              'Rs. ${cartTotal.toStringAsFixed(2)}',
+                              'Rs. ${discountedTotal.toStringAsFixed(2)}',
                             ),
                           ),
                           Padding(
