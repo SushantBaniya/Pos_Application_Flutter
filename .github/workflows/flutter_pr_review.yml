@@ -1,0 +1,57 @@
+
+name: Flutter PR Review
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flutter-checks:
+    name: Flutter PR Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Download repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Install Flutter SDK
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # 3. Check Flutter installation
+      - name: Flutter version
+        run: flutter --version
+
+      # 4. Install dependencies
+      - name: Install dependencies
+        run: flutter pub get
+
+      # 5. Check formatting
+      - name: Check Dart formatting
+        run: dart format --output=none --set-exit-if-changed .
+
+      # 6. Static code analysis
+      - name: Flutter analyze
+        run: flutter analyze
+
+      # 7. Run automated tests
+      - name: Flutter tests
+        run: flutter test
