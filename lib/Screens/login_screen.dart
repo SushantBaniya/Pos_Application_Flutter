@@ -1,8 +1,6 @@
-import 'dart:ui';
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:pos_app/notifiers/login_notifiers.dart';
 import 'package:pos_app/Screens/home_screen.dart';
 
@@ -130,7 +128,7 @@ class LoginForm extends ConsumerStatefulWidget {
 }
 
 class _LoginFormState extends ConsumerState<LoginForm> {
-  bool _rememberMe = false;
+  final bool _rememberMe = false;
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
 
@@ -149,7 +147,10 @@ class _LoginFormState extends ConsumerState<LoginForm> {
       next.when(
         data: (data) {
           if (data != null && context.mounted) {
-            Navigator.push(context, MaterialPageRoute(builder: (context) => const NavBar()));
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const NavBar()),
+            );
           }
         },
         loading: () {
@@ -158,9 +159,8 @@ class _LoginFormState extends ConsumerState<LoginForm> {
         error: (error, stackTrace) {
           debugPrint('Login failed: $error');
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(error.toString())),
-            );
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(error.toString())));
           }
         },
       );
@@ -193,7 +193,9 @@ class _LoginFormState extends ConsumerState<LoginForm> {
             Checkbox(
               value: _rememberMe, // You can manage this state as needed
               onChanged: (value) {
-                ref.read(rememberMeProvider.notifier).setRememberMe(value ?? true);
+                ref
+                    .read(rememberMeProvider.notifier)
+                    .setRememberMe(value ?? true);
               },
             ),
             Text('Remember Me', style: TextStyle(color: Color(0xFF101B55))),
@@ -212,28 +214,36 @@ class _LoginFormState extends ConsumerState<LoginForm> {
             ),
           ],
         ),
-        ElevatedButton( // Dont need to style this button as it will inherit the style from the theme defined in main.dart
+        ElevatedButton(
+          // Dont need to style this button as it will inherit the style from the theme defined in main.dart
           onPressed: loginState.isLoading
               ? null
               : () {
-            final email = emailController.text.trim();
-            final password = passwordController.text.trim();
-            ref.read(loginNotifierProvider.notifier).login(email, password);
-          },
+                  final email = emailController.text.trim();
+                  final password = passwordController.text.trim();
+                  ref
+                      .read(loginNotifierProvider.notifier)
+                      .login(email, password);
+                },
           child: Text(
             loginState.isLoading ? 'Logging in...' : 'Login',
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
           ),
         ),
         const SizedBox(height: 40),
-        Row(children: [
-          Expanded(child: Divider(color: Colors.grey[400])),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8.0),
-            child: Text('OR Continue with', style: TextStyle(color: Color(0xFF101B55))),
-          ),
-          Expanded(child: Divider(color: Colors.grey[400]))
-        ],),
+        Row(
+          children: [
+            Expanded(child: Divider(color: Colors.grey[400])),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8.0),
+              child: Text(
+                'OR Continue with',
+                style: TextStyle(color: Color(0xFF101B55)),
+              ),
+            ),
+            Expanded(child: Divider(color: Colors.grey[400])),
+          ],
+        ),
         const SizedBox(height: 30),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -243,11 +253,17 @@ class _LoginFormState extends ConsumerState<LoginForm> {
                 // Handle Google login logic here
               },
               icon: const Icon(Icons.g_mobiledata, color: Colors.red, size: 40),
-              label: const Text('Google', style: TextStyle(color: Colors.black)),
+              label: const Text(
+                'Google',
+                style: TextStyle(color: Colors.black),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
                 minimumSize: const Size(150, 50),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30), side: BorderSide(color: Colors.black.withAlpha(50))),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  side: BorderSide(color: Colors.black.withAlpha(50)),
+                ),
               ),
             ),
             ElevatedButton.icon(
@@ -255,11 +271,17 @@ class _LoginFormState extends ConsumerState<LoginForm> {
                 // Handle Facebook login logic here
               },
               icon: const Icon(Icons.facebook, color: Colors.blue, size: 40),
-              label: const Text('Facebook', style: TextStyle(color: Colors.black)),
+              label: const Text(
+                'Facebook',
+                style: TextStyle(color: Colors.black),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
                 minimumSize: const Size(150, 50),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30), side: BorderSide(color: Colors.black.withAlpha(50))),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  side: BorderSide(color: Colors.black.withAlpha(50)),
+                ),
               ),
             ),
           ],
@@ -343,7 +365,9 @@ class _SignUpFormState extends ConsumerState<SignUpForm> {
             final phone = phoneController.text.trim();
             final businessName = businessNameController.text.trim();
 
-            ref.read(signupNotifierProvider.notifier).signup(username, email, password, phone, businessName);
+            ref
+                .read(signupNotifierProvider.notifier)
+                .signup(username, email, password, phone, businessName);
             signupResponse.when(
               data: (data) {
                 if (data != null) {
@@ -361,7 +385,10 @@ class _SignUpFormState extends ConsumerState<SignUpForm> {
               },
             );
           },
-          child: const Text('Signup', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          child: const Text(
+            'Signup',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
         ),
       ],
     );

@@ -18,8 +18,10 @@ class DioClient {
       ),
     );
     dio.interceptors.addAll([
-      AuthInterceptor(tokenStorage), // Add the AuthInterceptor to the Dio instance
-      AppLogInterceptor() // Add the AppInterceptor to the Dio instance
+      AuthInterceptor(
+        tokenStorage,
+      ), // Add the AuthInterceptor to the Dio instance
+      AppLogInterceptor(), // Add the AppInterceptor to the Dio instance
     ]);
     return dio;
   }

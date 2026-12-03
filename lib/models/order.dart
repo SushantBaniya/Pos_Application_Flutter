@@ -1,28 +1,28 @@
 class OrderRequest {
-  final int? customer_id;
-  final int? counter_id;
-  final double total_amount;
+  final int? customerId;
+  final int? counterId;
+  final double totalAmount;
   final double tax;
   final double discount;
   final List<Item> items;
 
   OrderRequest({
-    this.customer_id,
-    this.counter_id,
-    required this.total_amount,
+    this.customerId,
+    this.counterId,
+    required this.totalAmount,
     required this.tax,
     required this.discount,
     required this.items,
   }) : assert(
-         (customer_id != null) ^ (counter_id != null),
-         'Exactly one of customer_id or counter_id must be provided',
+         (customerId != null) ^ (counterId != null),
+         'Exactly one of customerId or counterId must be provided',
        );
 
   Map<String, dynamic> toJson() {
     return {
-      'customer_id': customer_id,
-      'counter_id': counter_id,
-      'total_amount': total_amount,
+      'customer_id': customerId,
+      'counter_id': counterId,
+      'total_amount': totalAmount,
       'tax': tax,
       'discount': discount,
       'items': items.map((item) => item.toJson()).toList(),
@@ -31,84 +31,84 @@ class OrderRequest {
 }
 
 class Item {
-  final int product_id;
+  final int productId;
   final int quantity;
 
-  Item({required this.product_id, required this.quantity});
+  Item({required this.productId, required this.quantity});
 
   Map<String, dynamic> toJson() {
-    return {'product_id': product_id, 'quantity': quantity};
+    return {'product_id': productId, 'quantity': quantity};
   }
 }
 
 class OrderResponse {
   final String message;
   final Order order;
-  final int? counter_id;
-  final int items_created;
+  final int? counterId;
+  final int itemsCreated;
 
   OrderResponse({
     required this.message,
     required this.order,
-    required this.counter_id,
-    required this.items_created,
+    required this.counterId,
+    required this.itemsCreated,
   });
 
   factory OrderResponse.fromJson(Map<String, dynamic> json) {
     return OrderResponse(
       message: json['message'] as String,
       order: Order.fromJson(json['order'] as Map<String, dynamic>),
-      counter_id: json['counter_id'] as int?,
-      items_created: json['items_created'] as int,
+      counterId: json['counter_id'] as int?,
+      itemsCreated: json['items_created'] as int,
     );
   }
 }
 
 class Order {
   final int id;
-  final int business_id;
-  final String business_name;
-  final int? customer_id;
-  final String? customer_name;
-  final DateTime order_date;
-  final DateTime updated_at;
-  final DateTime created_at;
-  final double total_amount;
+  final int businessId;
+  final String businessName;
+  final int? customerId;
+  final String? customerName;
+  final DateTime orderDate;
+  final DateTime updatedAt;
+  final DateTime createdAt;
+  final double totalAmount;
   final String? status;
-  final int? counter_id;
-  final String? counter_number;
+  final int? counterId;
+  final String? counterNumber;
   final List<Items> items;
 
   Order({
     required this.id,
-    required this.business_id,
-    required this.business_name,
-    required this.customer_id,
-    required this.customer_name,
-    required this.order_date,
-    required this.updated_at,
-    required this.created_at,
-    required this.total_amount,
+    required this.businessId,
+    required this.businessName,
+    required this.customerId,
+    required this.customerName,
+    required this.orderDate,
+    required this.updatedAt,
+    required this.createdAt,
+    required this.totalAmount,
     this.status,
-    required this.counter_id,
-    required this.counter_number,
+    required this.counterId,
+    required this.counterNumber,
     required this.items,
   });
 
   factory Order.fromJson(Map<String, dynamic> json) {
     return Order(
       id: json['id'] as int,
-      business_id: json['business_id'] as int,
-      business_name: json['business_name'] as String,
-      customer_id: json['customer_id'] as int?,
-      customer_name: json['customer_name'] as String?,
-      order_date: DateTime.parse(json['order_date'] as String),
-      updated_at: DateTime.parse(json['updated_at'] as String),
-      created_at: DateTime.parse(json['created_at'] as String),
-      total_amount: _toDouble(json['total_amount']),
+      businessId: json['business_id'] as int,
+      businessName: json['business_name'] as String,
+      customerId: json['customer_id'] as int?,
+      customerName: json['customer_name'] as String?,
+      orderDate: DateTime.parse(json['order_date'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+      createdAt: DateTime.parse(json['created_at'] as String),
+      totalAmount: _toDouble(json['total_amount']),
       status: json['status'] as String?,
-      counter_id: json['counter_id'] as int?,
-      counter_number: json['counter_number']?.toString(),
+      counterId: json['counter_id'] as int?,
+      counterNumber: json['counter_number']?.toString(),
       items: (json['items'] as List<dynamic>)
           .map((item) => Items.fromJson(item as Map<String, dynamic>))
           .toList(),
@@ -119,21 +119,21 @@ class Order {
 class Items {
   final int id;
   final int order;
-  final int product_id;
-  final String product_name;
+  final int productId;
+  final String productName;
   final int quantity;
-  final double unit_price;
-  final double total_price;
+  final double unitPrice;
+  final double totalPrice;
   final String? status;
 
   Items({
     required this.id,
     required this.order,
-    required this.product_id,
-    required this.product_name,
+    required this.productId,
+    required this.productName,
     required this.quantity,
-    required this.unit_price,
-    required this.total_price,
+    required this.unitPrice,
+    required this.totalPrice,
     required this.status,
   });
 
@@ -141,11 +141,11 @@ class Items {
     return Items(
       id: json['id'] as int,
       order: (json['order'] ?? json['order_id']) as int,
-      product_id: json['product_id'] as int,
-      product_name: json['product_name'] as String,
+      productId: json['product_id'] as int,
+      productName: json['product_name'] as String,
       quantity: json['quantity'] as int,
-      unit_price: _toDouble(json['unit_price']),
-      total_price: _toDouble(json['total_price']),
+      unitPrice: _toDouble(json['unit_price']),
+      totalPrice: _toDouble(json['total_price']),
       status: json['status'] as String?,
     );
   }
@@ -159,11 +159,9 @@ class OrderTarget {
   final int? customerId;
   final int? counterId;
 
-  const OrderTarget({
-    this.customerId,
-    this.counterId,
-  }) : assert(
-          (customerId != null) ^ (counterId != null),
-          'Choose either customer or counter',
-        );
+  const OrderTarget({this.customerId, this.counterId})
+    : assert(
+        (customerId != null) ^ (counterId != null),
+        'Choose either customer or counter',
+      );
 }

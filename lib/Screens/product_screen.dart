@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/notifiers/login_notifiers.dart';
 import 'package:pos_app/notifiers/order_notifiers.dart';
 import 'package:pos_app/models/product.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:pos_app/Screens/barcode_scanner_screen.dart';
 
 class ProductScreen extends ConsumerStatefulWidget {
   const ProductScreen({super.key});
@@ -19,7 +20,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
   Future<void> _syncProducts() async {
     if (_isSyncing) return;
 
-    final businessId = ref.read(loginNotifierProvider).value?.business_id;
+    final businessId = ref.read(loginNotifierProvider).value?.businessId;
     if (businessId == null || businessId == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Business ID is not available.')),
@@ -45,14 +46,11 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
 
   // Select an image from the gallery.
   Future<void> _pickAndUploadImage(int productId) async {
-    final businessId =
-        ref.read(loginNotifierProvider).value?.business_id;
+    final businessId = ref.read(loginNotifierProvider).value?.businessId;
 
     if (businessId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Business ID is not available.'),
-        ),
+        const SnackBar(content: Text('Business ID is not available.')),
       );
       return;
     }
@@ -76,47 +74,37 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Product image uploaded successfully.'),
-        ),
+        const SnackBar(content: Text('Product image uploaded successfully.')),
       );
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Upload failed: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Upload failed: $e')));
     }
   }
 
   // Delete the existing product image.
   Future<void> _deleteProductImage(int productId) async {
-    final businessId =
-        ref.read(loginNotifierProvider).value?.business_id;
+    final businessId = ref.read(loginNotifierProvider).value?.businessId;
 
     if (businessId == null) return;
 
     try {
       await ref
           .read(productNotifierProvider.notifier)
-          .deleteProductImage(
-            productId: productId,
-            businessId: businessId,
-          );
+          .deleteProductImage(productId: productId, businessId: businessId);
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Product image deleted successfully.'),
-        ),
+        const SnackBar(content: Text('Product image deleted successfully.')),
       );
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Deletion failed: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Deletion failed: $e')));
     }
   }
 
@@ -131,6 +119,16 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
     final reorderController = TextEditingController();
     final descriptionController = TextEditingController();
 
+    Future<void> scanBarcode() async {
+      final barcode = await Navigator.of(context).push<String>(
+        MaterialPageRoute(builder: (_) => const BarcodeScannerScreen()),
+      );
+
+      if (barcode != null) {
+        skuController.text = barcode;
+      }
+    }
+
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -141,55 +139,52 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
             children: [
               TextField(
                 controller: nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Product name',
-                ),
+                decoration: const InputDecoration(labelText: 'Product name'),
               ),
               TextField(
                 controller: priceController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Unit price',
-                ),
+                decoration: const InputDecoration(labelText: 'Unit price'),
               ),
               TextField(
                 controller: costController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Cost price',
-                ),
+                decoration: const InputDecoration(labelText: 'Cost price'),
               ),
               TextField(
                 controller: categoryController,
-                decoration: const InputDecoration(
-                  labelText: 'Category ID',
-                ),
+                decoration: const InputDecoration(labelText: 'Category ID'),
               ),
-              TextField(
-                controller: skuController,
-                decoration: const InputDecoration(
-                  labelText: 'SKU',
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: skuController,
+                      decoration: const InputDecoration(
+                        labelText: 'SKU / Barcode',
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Scan barcode',
+                    onPressed: scanBarcode,
+                    icon: const Icon(Icons.qr_code_scanner),
+                  ),
+                ],
               ),
               TextField(
                 controller: quantityController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Quantity',
-                ),
+                decoration: const InputDecoration(labelText: 'Quantity'),
               ),
               TextField(
                 controller: reorderController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Reorder level',
-                ),
+                decoration: const InputDecoration(labelText: 'Reorder level'),
               ),
               TextField(
                 controller: descriptionController,
-                decoration: const InputDecoration(
-                  labelText: 'Description',
-                ),
+                decoration: const InputDecoration(labelText: 'Description'),
               ),
             ],
           ),
@@ -201,8 +196,10 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
           ),
           ElevatedButton(
             onPressed: () async {
-              final businessId =
-                  ref.read(loginNotifierProvider).value?.business_id;
+              final businessId = ref
+                  .read(loginNotifierProvider)
+                  .value
+                  ?.businessId;
 
               if (businessId == null || businessId == 0) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -219,28 +216,24 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                     .createProduct(
                       businessId,
                       ProductRequest(
-                        product_name: nameController.text,
-                        unit_price:
-                            double.tryParse(priceController.text) ?? 0.0,
-                        category:
-                            int.tryParse(categoryController.text) ?? 0,
-                        cost_price: costController.text,
+                        productName: nameController.text,
+                        unitPrice: double.tryParse(priceController.text) ?? 0.0,
+                        category: int.tryParse(categoryController.text) ?? 0,
+                        costPrice: costController.text,
                         sku: skuController.text,
-                        quantity:
-                            int.tryParse(quantityController.text) ?? 0,
-                        reorder_level:
-                            int.tryParse(reorderController.text) ?? 0,
+                        quantity: int.tryParse(quantityController.text) ?? 0,
+                        reorderLevel: int.tryParse(reorderController.text) ?? 0,
                         description: descriptionController.text,
                       ),
                     );
 
-                if (!mounted) return;
+                if (!dialogContext.mounted) return;
                 Navigator.pop(dialogContext);
               } catch (e) {
                 if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Creation failed: $e')),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text('Creation failed: $e')));
               }
             },
             child: const Text('Create'),
@@ -255,12 +248,10 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final businessId =
-          ref.read(loginNotifierProvider).value?.business_id;
+      final businessId = ref.read(loginNotifierProvider).value?.businessId;
 
       if (businessId != null) {
-        ref.read(productNotifierProvider.notifier)
-            .fetchProducts(businessId);
+        ref.read(productNotifierProvider.notifier).fetchProducts(businessId);
       }
     });
   }
@@ -284,19 +275,12 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                   )
                 : const Icon(Icons.sync),
           ),
-          IconButton(
-            icon: const Icon(Icons.notifications),
-            onPressed: () {},
-          ),
+          IconButton(icon: const Icon(Icons.notifications), onPressed: () {}),
         ],
       ),
 
       body: Padding(
-        padding: const EdgeInsets.only(
-          top: 18,
-          left: 18,
-          right: 18,
-        ),
+        padding: const EdgeInsets.only(top: 18, left: 18, right: 18),
         child: Column(
           children: [
             SearchBar(
@@ -309,10 +293,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
 
             Row(
               children: [
-                const Text(
-                  'Product List',
-                  style: TextStyle(fontSize: 18),
-                ),
+                const Text('Product List', style: TextStyle(fontSize: 18)),
                 const Spacer(),
                 IconButton(
                   icon: const Icon(Icons.add),
@@ -331,26 +312,24 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
               child: productState.when(
                 data: (products) {
                   if (products == null || products.isEmpty) {
-                    return const Center(
-                      child: Text('No products available.'),
-                    );
+                    return const Center(child: Text('No products available.'));
                   }
 
                   return GridView.builder(
                     itemCount: products.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      childAspectRatio: 0.85,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                    ),
+                          crossAxisCount: 2,
+                          childAspectRatio: 0.85,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                        ),
                     itemBuilder: (context, index) {
                       final product = products[index];
 
                       final hasImage =
-                          product.image_url != null &&
-                          product.image_url!.isNotEmpty;
+                          product.imageUrl != null &&
+                          product.imageUrl!.isNotEmpty;
 
                       return Card(
                         clipBehavior: Clip.antiAlias,
@@ -364,17 +343,17 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                                 children: [
                                   hasImage
                                       ? Image.network(
-                                          product.image_url!,
+                                          product.imageUrl!,
                                           fit: BoxFit.cover,
                                           errorBuilder:
                                               (context, error, stackTrace) {
-                                            return const Center(
-                                              child: Icon(
-                                                Icons.inventory_2,
-                                                size: 45,
-                                              ),
-                                            );
-                                          },
+                                                return const Center(
+                                                  child: Icon(
+                                                    Icons.inventory_2,
+                                                    size: 45,
+                                                  ),
+                                                );
+                                              },
                                         )
                                       : const Center(
                                           child: Icon(
@@ -428,8 +407,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                             Padding(
                               padding: const EdgeInsets.all(8),
                               child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     product.name,
@@ -441,7 +419,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Rs. ${product.unit_price.toStringAsFixed(2)}',
+                                    'Rs. ${product.unitPrice.toStringAsFixed(2)}',
                                   ),
                                   Text(
                                     'Stock: ${product.quantity}',
@@ -459,12 +437,9 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                     },
                   );
                 },
-                loading: () => const Center(
-                  child: CircularProgressIndicator(),
-                ),
-                error: (error, stackTrace) => Center(
-                  child: Text('Error: $error'),
-                ),
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, stackTrace) =>
+                    Center(child: Text('Error: $error')),
               ),
             ),
           ],

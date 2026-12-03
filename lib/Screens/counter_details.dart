@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/notifiers/login_notifiers.dart';
 import 'package:pos_app/notifiers/order_notifiers.dart';
-import 'package:pos_app/screens/billing_screen.dart';
+import 'package:pos_app/Screens/billing_screen.dart';
 
 class CounterDetails extends ConsumerStatefulWidget {
   final int counterId;
@@ -17,9 +17,12 @@ class _CounterDetailsState extends ConsumerState<CounterDetails> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) { // Fetch orders for the specific counter after the first frame ie after the widget is built
-      final businessId = ref.read(loginNotifierProvider).value?.business_id ?? 0;
-      ref.read(fetchOrderNotifierProvider.notifier).fetchOrders(businessId, widget.counterId);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Fetch orders for the specific counter after the first frame ie after the widget is built
+      final businessId = ref.read(loginNotifierProvider).value?.businessId ?? 0;
+      ref
+          .read(fetchOrderNotifierProvider.notifier)
+          .fetchOrders(businessId, widget.counterId);
     });
   }
 
@@ -28,13 +31,13 @@ class _CounterDetailsState extends ConsumerState<CounterDetails> {
     final orderState = ref.watch(fetchOrderNotifierProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Counter ${widget.counterId} Orders'),
-      ),
+      appBar: AppBar(title: Text('Counter ${widget.counterId} Orders')),
       body: orderState.when(
         data: (orders) {
           if (orders == null || orders.isEmpty) {
-            return const Center(child: Text('No orders found for this counter.'));
+            return const Center(
+              child: Text('No orders found for this counter.'),
+            );
           }
           return ListView.builder(
             itemCount: orders.length,
@@ -42,7 +45,9 @@ class _CounterDetailsState extends ConsumerState<CounterDetails> {
               final order = orders[index];
               return ListTile(
                 title: Text('Order ID: ${order.id}'),
-                subtitle: Text('Total Amount: \$${order.total_amount.toStringAsFixed(2)}'),
+                subtitle: Text(
+                  'Total Amount: \$${order.totalAmount.toStringAsFixed(2)}',
+                ),
                 trailing: SizedBox(
                   width: 100,
                   child: ElevatedButton(
@@ -63,7 +68,8 @@ class _CounterDetailsState extends ConsumerState<CounterDetails> {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(child: Text('Error fetching orders: $error')),
+        error: (error, stack) =>
+            Center(child: Text('Error fetching orders: $error')),
       ),
     );
   }

@@ -1,4 +1,3 @@
-
 class RewardedAdState {
   final bool isLoading;
   final bool isReady;

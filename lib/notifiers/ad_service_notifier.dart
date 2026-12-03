@@ -1,22 +1,18 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:pos_app/models/ad_service.dart';
 
-
-
 final rewardedAdProvider =
     NotifierProvider<RewardedAdNotifier, RewardedAdState>(
-  RewardedAdNotifier.new,
-);
+      RewardedAdNotifier.new,
+    );
 
 class RewardedAdNotifier extends Notifier<RewardedAdState> {
   RewardedAd? _rewardedAd;
   bool _disposed = false;
 
-  static const String _adUnitId =
-      'ca-app-pub-3940256099942544/5224354917';
+  static const String _adUnitId = 'ca-app-pub-3940256099942544/5224354917';
 
   @override
   RewardedAdState build() {
@@ -35,10 +31,7 @@ class RewardedAdNotifier extends Notifier<RewardedAdState> {
       return;
     }
 
-    state = state.copyWith(
-      isLoading: true,
-      error: null,
-    );
+    state = state.copyWith(isLoading: true, error: null);
 
     RewardedAd.load(
       adUnitId: _adUnitId,
@@ -52,10 +45,7 @@ class RewardedAdNotifier extends Notifier<RewardedAdState> {
 
           _rewardedAd = ad;
 
-          state = state.copyWith(
-            isLoading: false,
-            isReady: true,
-          );
+          state = state.copyWith(isLoading: false, isReady: true);
 
           debugPrint('Rewarded ad loaded');
         },
@@ -77,9 +67,7 @@ class RewardedAdNotifier extends Notifier<RewardedAdState> {
   }
 
   // 2. Show advertisement
-  void showAd({
-    required void Function(RewardItem reward) onRewardEarned,
-  }) {
+  void showAd({required void Function(RewardItem reward) onRewardEarned}) {
     final ad = _rewardedAd;
 
     if (ad == null) {
@@ -90,21 +78,15 @@ class RewardedAdNotifier extends Notifier<RewardedAdState> {
     // A rewarded ad can only be shown once.
     _rewardedAd = null;
 
-    state = state.copyWith(
-      isReady: false,
-      isShowing: true,
-    );
+    state = state.copyWith(isReady: false, isShowing: true);
 
-    ad.fullScreenContentCallback =
-        FullScreenContentCallback(
+    ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (ad) {
         ad.dispose();
 
         if (_disposed) return;
 
-        state = state.copyWith(
-          isShowing: false,
-        );
+        state = state.copyWith(isShowing: false);
 
         // Preload the next advertisement.
         loadAd();
@@ -114,10 +96,7 @@ class RewardedAdNotifier extends Notifier<RewardedAdState> {
 
         if (_disposed) return;
 
-        state = state.copyWith(
-          isShowing: false,
-          error: error.message,
-        );
+        state = state.copyWith(isShowing: false, error: error.message);
 
         loadAd();
       },
@@ -125,9 +104,7 @@ class RewardedAdNotifier extends Notifier<RewardedAdState> {
 
     ad.show(
       onUserEarnedReward: (ad, reward) {
-        debugPrint(
-          'Reward earned: ${reward.amount} ${reward.type}',
-        );
+        debugPrint('Reward earned: ${reward.amount} ${reward.type}');
 
         onRewardEarned(reward);
       },

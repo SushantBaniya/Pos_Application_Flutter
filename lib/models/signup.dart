@@ -2,18 +2,24 @@ class SignupRequest {
   String? username;
   String? email;
   String? password;
-  String? phone_number;
-  String? business_name;
+  String? phoneNumber;
+  String? businessName;
 
-  SignupRequest({this.username, this.email, this.password, this.phone_number, this.business_name});
+  SignupRequest({
+    this.username,
+    this.email,
+    this.password,
+    this.phoneNumber,
+    this.businessName,
+  });
 
   Map<String, dynamic> toJson() {
     return {
       'username': username,
       'email': email,
       'password': password,
-      'phone_number': phone_number,
-      'business_name': business_name,
+      'phone_number': phoneNumber,
+      'business_name': businessName,
     };
   }
 }
@@ -24,8 +30,6 @@ class SignupResponse {
   SignupResponse({required this.message});
 
   factory SignupResponse.fromJson(Map<String, dynamic> json) {
-    return SignupResponse(
-      message: json['message'] as String,
-    );
+    return SignupResponse(message: json['message'] as String);
   }
 }
