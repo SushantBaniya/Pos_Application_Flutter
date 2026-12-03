@@ -6,8 +6,10 @@ class TokenStorage {
   static const String _accessTokenKey = 'access_token';
   static const String _refreshTokenKey = 'refresh_token';
 
-
-  Future<void> saveTokens({required String accessToken, required String refreshToken}) async {
+  Future<void> saveTokens({
+    required String accessToken,
+    required String refreshToken,
+  }) async {
     await _secureStorage.write(key: _accessTokenKey, value: accessToken);
     await _secureStorage.write(key: _refreshTokenKey, value: refreshToken);
   }
@@ -15,6 +17,7 @@ class TokenStorage {
   Future<String?> getAccessToken() async {
     return await _secureStorage.read(key: _accessTokenKey);
   }
+
   Future<String?> getRefreshToken() async {
     return await _secureStorage.read(key: _refreshTokenKey);
   }
@@ -25,7 +28,10 @@ class TokenStorage {
   }
 
   Future<void> saveRememberMe(bool rememberMe) async {
-    await _secureStorage.write(key: 'remember_me', value: rememberMe.toString());
+    await _secureStorage.write(
+      key: 'remember_me',
+      value: rememberMe.toString(),
+    );
   }
 
   Future<bool> getRememberMe() async {

@@ -27,7 +27,6 @@ class MyApp extends StatelessWidget {
             shadowColor: Colors.black45,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
             shape: const StadiumBorder(),
-            
           ),
         ),
       ),
@@ -48,9 +47,8 @@ class StartupScreen extends ConsumerWidget {
         // If the user is remembered and has a valid access token, navigate to the home screen
         return const NavBar();
       },
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (error, stack) {
         // If there's an error or the user is not remembered, navigate to the login screen
         return const LoginScreen();

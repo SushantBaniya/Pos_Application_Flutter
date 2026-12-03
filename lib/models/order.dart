@@ -159,11 +159,9 @@ class OrderTarget {
   final int? customerId;
   final int? counterId;
 
-  const OrderTarget({
-    this.customerId,
-    this.counterId,
-  }) : assert(
-          (customerId != null) ^ (counterId != null),
-          'Choose either customer or counter',
-        );
+  const OrderTarget({this.customerId, this.counterId})
+    : assert(
+        (customerId != null) ^ (counterId != null),
+        'Choose either customer or counter',
+      );
 }

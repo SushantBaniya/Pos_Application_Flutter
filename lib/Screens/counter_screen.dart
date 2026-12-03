@@ -28,8 +28,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
               TextField(
                 controller: counterNumberController,
                 keyboardType: TextInputType.number,
-                decoration:
-                    const InputDecoration(labelText: 'Counter Number'),
+                decoration: const InputDecoration(labelText: 'Counter Number'),
               ),
               TextField(
                 controller: locationController,
@@ -50,8 +49,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
               final businessId =
                   ref.read(loginNotifierProvider).value?.business_id ?? 0;
               final counterRequest = CounterRequest(
-                counter_number:
-                    int.tryParse(counterNumberController.text) ?? 0,
+                counter_number: int.tryParse(counterNumberController.text) ?? 0,
                 location: locationController.text,
               );
               ref
@@ -65,6 +63,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
       ),
     );
   }
+
   @override
   void initState() {
     super.initState();
@@ -111,9 +110,12 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
               children: [
                 Text('Counter List', style: TextStyle(fontSize: 18.0)),
                 const Spacer(),
-                IconButton(icon: const Icon(Icons.add), onPressed: () {
-                  _showCreateCounterDialog();
-                }),
+                IconButton(
+                  icon: const Icon(Icons.add),
+                  onPressed: () {
+                    _showCreateCounterDialog();
+                  },
+                ),
 
                 IconButton(
                   icon: const Icon(Icons.filter_list),
@@ -154,21 +156,26 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => CounterDetails(counterId: counter.id),
+                                      builder: (context) =>
+                                          CounterDetails(counterId: counter.id),
                                     ),
                                   );
                                 },
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Text(counter.counter_number != null
-                                        ? 'Counter ${counter.counter_number}'
-                                        : 'Counter'),
-                                  Text(
-                                      'Location: ${counter.location ?? 'N/A'}'),
-                                ],
+                                    Text(
+                                      counter.counter_number != null
+                                          ? 'Counter ${counter.counter_number}'
+                                          : 'Counter',
+                                    ),
+                                    Text(
+                                      'Location: ${counter.location ?? 'N/A'}',
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ));
+                            );
                           },
                         );
                       },

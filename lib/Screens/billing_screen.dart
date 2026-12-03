@@ -72,7 +72,9 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
   Widget build(BuildContext context) {
     final invoices = ref.watch(billingInvoicesProvider);
     final paidInvoices = invoices.where((invoice) => invoice.isPaid).toList();
-    final pendingInvoices = invoices.where((invoice) => !invoice.isPaid).toList();
+    final pendingInvoices = invoices
+        .where((invoice) => !invoice.isPaid)
+        .toList();
     final paidRevenue = paidInvoices.fold<double>(
       0,
       (total, invoice) => total + invoice.order.total_amount,
@@ -81,18 +83,21 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
       0,
       (total, invoice) => total + invoice.order.total_amount,
     );
-    final visibleInvoices = invoices.where((invoice) {
-      final matchesFilter = _filter == 'All' ||
-          (_filter == 'Paid' && invoice.isPaid) ||
-          (_filter == 'Pending' && !invoice.isPaid);
-      final order = invoice.order;
-      final matchesSearch = _search.isEmpty ||
-          order.id.toString().contains(_search) ||
-          (order.customer_name ?? '').toLowerCase().contains(_search) ||
-          (order.counter_number ?? '').toLowerCase().contains(_search);
-      return matchesFilter && matchesSearch;
-    }).toList()
-      ..sort((a, b) => b.order.order_date.compareTo(a.order.order_date));
+    final visibleInvoices =
+        invoices.where((invoice) {
+            final matchesFilter =
+                _filter == 'All' ||
+                (_filter == 'Paid' && invoice.isPaid) ||
+                (_filter == 'Pending' && !invoice.isPaid);
+            final order = invoice.order;
+            final matchesSearch =
+                _search.isEmpty ||
+                order.id.toString().contains(_search) ||
+                (order.customer_name ?? '').toLowerCase().contains(_search) ||
+                (order.counter_number ?? '').toLowerCase().contains(_search);
+            return matchesFilter && matchesSearch;
+          }).toList()
+          ..sort((a, b) => b.order.order_date.compareTo(a.order.order_date));
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FA),
@@ -403,9 +408,8 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
 
   void _payNow(int orderId) {
     ref.read(billingInvoicesProvider.notifier).markPaid(orderId);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Invoice marked as paid.')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Invoice marked as paid.')));
   }
 }
 

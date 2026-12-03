@@ -120,10 +120,7 @@ class ProductNotifier extends AsyncNotifier<List<ProductResponse>?> {
     state = const AsyncValue.loading();
     try {
       final productApi = ref.read(productApiProvider);
-      await productApi.createProduct(
-        businessId,
-        productRequest,
-      );
+      await productApi.createProduct(businessId, productRequest);
       // After creating the product, you might want to fetch the updated list of products
       await fetchProducts(
         businessId,
