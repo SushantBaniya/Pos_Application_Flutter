@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/notifiers/login_notifiers.dart';
 import 'package:pos_app/notifiers/order_notifiers.dart';
-import 'package:pos_app/screens/billing_screen.dart';
+import 'package:pos_app/Screens/billing_screen.dart';
 
 class CounterDetails extends ConsumerStatefulWidget {
   final int counterId;
