@@ -31,19 +31,6 @@ class ProductResponse {
     return value?.toString();
   }
 
-  static int _toInt(dynamic value) {
-    if (value is int) return value;
-    if (value is double) return value.toInt();
-    if (value is String) return int.tryParse(value) ?? 0;
-    return 0;
-  }
-
-  static bool _toBool(dynamic value) {
-    if (value is bool) return value;
-    if (value is String) return value.toLowerCase() == 'true';
-    return false;
-  }
-
   ProductResponse({
     required this.id,
     required this.name,
