@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/Screens/product_screen.dart';
 import 'package:pos_app/Screens/counter_screen.dart';
 import 'package:pos_app/Screens/billing_screen.dart';
 import 'package:pos_app/notifiers/login_notifiers.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:pos_app/models/order.dart';
 import 'package:pos_app/models/product.dart';
 import 'package:pos_app/notifiers/home_screen_notifiers.dart';

@@ -48,6 +48,7 @@ dependencies:
   google_mobile_ads: ^9.2.0
   mobile_scanner: ^7.5.0
 
+  cupertino_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
