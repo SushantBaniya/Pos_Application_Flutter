@@ -23,36 +23,37 @@ class AppLogInterceptor extends Interceptor {
   }
 
   @override
-  void onRequest(RequestOptions o, RequestInterceptorHandler h) {
-    if (kDebugMode)
-      dev.log(
-        '➡️ ${o.method} ${o.uri}\nbody: ${_redact(o.data)}',
-        name: 'HTTP',
-      );
-    h.next(o);
-  }
-
-  @override
-  void onResponse(Response r, ResponseInterceptorHandler h) {
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (kDebugMode) {
       dev.log(
-        '✅ ${r.statusCode} ${r.requestOptions.uri}\n'
-        'response: ${_redact(r.data)}',
+        '➡️ ${options.method} ${options.uri}\nbody: ${_redact(options.data)}',
         name: 'HTTP',
       );
     }
-    h.next(r);
+    handler.next(options);
   }
 
   @override
-  void onError(DioException e, ErrorInterceptorHandler h) {
+  void onResponse(Response response, ResponseInterceptorHandler handler) {
+    if (kDebugMode) {
+      dev.log(
+        '✅ ${response.statusCode} ${response.requestOptions.uri}\n'
+        'response: ${_redact(response.data)}',
+        name: 'HTTP',
+      );
+    }
+    handler.next(response);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
     dev.log(
-      '❌ ${e.type.name} ${e.response?.statusCode} ${e.requestOptions.method} ${e.requestOptions.uri}\n'
-      'response: ${_redact(e.response?.data)}\n'
-      'location: ${e.response?.headers.value('location')}',
+      '❌ ${err.type.name} ${err.response?.statusCode} ${err.requestOptions.method} ${err.requestOptions.uri}\n'
+      'response: ${_redact(err.response?.data)}\n'
+      'location: ${err.response?.headers.value('location')}',
       name: 'HTTP',
-      error: e.message,
+      error: err.message,
     );
-    h.next(e);
+    handler.next(err);
   }
 }

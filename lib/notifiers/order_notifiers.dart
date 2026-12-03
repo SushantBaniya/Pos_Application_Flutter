@@ -99,18 +99,18 @@ class ProductNotifier extends AsyncNotifier<List<ProductResponse>?> {
     id: product.serverId ?? product.id,
     name: product.name,
     category: product.category,
-    unit_price: product.unitPrice,
-    cost_price: product.costPrice,
+    unitPrice: product.unitPrice,
+    costPrice: product.costPrice,
     sku: product.sku,
-    business_id: product.businessId,
+    businessId: product.businessId,
     quantity: product.quantity,
-    reorder_level: product.reorderLevel,
-    is_low_stock: product.isLowStock,
+    reorderLevel: product.reorderLevel,
+    isLowStock: product.isLowStock,
     description: product.description,
-    image_url: product.imageUrl,
-    image_public_id: product.imagePublicId,
-    is_created_at: product.createdAt,
-    is_updated_at: product.updatedAt,
+    imageUrl: product.imageUrl,
+    imagePublicId: product.imagePublicId,
+    isCreatedAt: product.createdAt,
+    isUpdatedAt: product.updatedAt,
   );
 
   Future<void> createProduct(
@@ -268,7 +268,7 @@ class CartNotifier extends Notifier<Map<int, int>> {
 
   List<Item> toOrderItems() {
     return state.entries
-        .map((entry) => Item(product_id: entry.key, quantity: entry.value))
+        .map((entry) => Item(productId: entry.key, quantity: entry.value))
         .toList();
   }
 }

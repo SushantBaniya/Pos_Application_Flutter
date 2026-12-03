@@ -47,9 +47,9 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
           ElevatedButton(
             onPressed: () {
               final businessId =
-                  ref.read(loginNotifierProvider).value?.business_id ?? 0;
+                  ref.read(loginNotifierProvider).value?.businessId ?? 0;
               final counterRequest = CounterRequest(
-                counter_number: int.tryParse(counterNumberController.text) ?? 0,
+                counterNumber: int.tryParse(counterNumberController.text) ?? 0,
                 location: locationController.text,
               );
               ref
@@ -67,7 +67,7 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
   @override
   void initState() {
     super.initState();
-    final businessId = ref.read(loginNotifierProvider).value?.business_id;
+    final businessId = ref.read(loginNotifierProvider).value?.businessId;
     // Fetch counters when the screen is initialized
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(counterNotifierProvider.notifier).fetchCounters(businessId ?? 0);
@@ -165,8 +165,8 @@ class _CounterScreenState extends ConsumerState<CounterScreen> {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text(
-                                      counter.counter_number != null
-                                          ? 'Counter ${counter.counter_number}'
+                                      counter.counterNumber != null
+                                          ? 'Counter ${counter.counterNumber}'
                                           : 'Counter',
                                     ),
                                     Text(

@@ -19,8 +19,7 @@ class _CounterDetailsState extends ConsumerState<CounterDetails> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Fetch orders for the specific counter after the first frame ie after the widget is built
-      final businessId =
-          ref.read(loginNotifierProvider).value?.business_id ?? 0;
+      final businessId = ref.read(loginNotifierProvider).value?.businessId ?? 0;
       ref
           .read(fetchOrderNotifierProvider.notifier)
           .fetchOrders(businessId, widget.counterId);
@@ -47,7 +46,7 @@ class _CounterDetailsState extends ConsumerState<CounterDetails> {
               return ListTile(
                 title: Text('Order ID: ${order.id}'),
                 subtitle: Text(
-                  'Total Amount: \$${order.total_amount.toStringAsFixed(2)}',
+                  'Total Amount: \$${order.totalAmount.toStringAsFixed(2)}',
                 ),
                 trailing: SizedBox(
                   width: 100,

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pos_app/core/databases/app_database.dart';
-import 'package:pos_app/core/databases/product_DAO.dart';
+import 'package:pos_app/core/databases/product_dao.dart';
 import 'package:pos_app/notifiers/login_notifiers.dart';
 import 'package:pos_app/notifiers/providers.dart';
 import 'package:pos_app/Repository/product_repo.dart';
@@ -22,7 +22,7 @@ final productDaoProvider = Provider<ProductDao>((ref) {
 });
 
 final localProductProvider = StreamProvider.autoDispose<List<Product>>((ref) {
-  final businessId = ref.read(loginNotifierProvider).value?.business_id;
+  final businessId = ref.read(loginNotifierProvider).value?.businessId;
   if (businessId == null) {
     throw Exception('Business ID is null');
   }
@@ -38,7 +38,7 @@ final productRepositoryProvider = Provider<ProductRepository>((ref) {
 
 final productRefreshProvider = FutureProvider.autoDispose<void>((ref) async {
   final productRepository = ref.watch(productRepositoryProvider);
-  final businessId = ref.read(loginNotifierProvider).value?.business_id;
+  final businessId = ref.read(loginNotifierProvider).value?.businessId;
   if (businessId == null) {
     throw Exception('Business ID is null');
   }

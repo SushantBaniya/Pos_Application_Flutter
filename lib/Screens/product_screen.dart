@@ -20,7 +20,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
   Future<void> _syncProducts() async {
     if (_isSyncing) return;
 
-    final businessId = ref.read(loginNotifierProvider).value?.business_id;
+    final businessId = ref.read(loginNotifierProvider).value?.businessId;
     if (businessId == null || businessId == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Business ID is not available.')),
@@ -46,7 +46,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
 
   // Select an image from the gallery.
   Future<void> _pickAndUploadImage(int productId) async {
-    final businessId = ref.read(loginNotifierProvider).value?.business_id;
+    final businessId = ref.read(loginNotifierProvider).value?.businessId;
 
     if (businessId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -86,7 +86,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
 
   // Delete the existing product image.
   Future<void> _deleteProductImage(int productId) async {
-    final businessId = ref.read(loginNotifierProvider).value?.business_id;
+    final businessId = ref.read(loginNotifierProvider).value?.businessId;
 
     if (businessId == null) return;
 
@@ -199,7 +199,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
               final businessId = ref
                   .read(loginNotifierProvider)
                   .value
-                  ?.business_id;
+                  ?.businessId;
 
               if (businessId == null || businessId == 0) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -216,15 +216,13 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                     .createProduct(
                       businessId,
                       ProductRequest(
-                        product_name: nameController.text,
-                        unit_price:
-                            double.tryParse(priceController.text) ?? 0.0,
+                        productName: nameController.text,
+                        unitPrice: double.tryParse(priceController.text) ?? 0.0,
                         category: int.tryParse(categoryController.text) ?? 0,
-                        cost_price: costController.text,
+                        costPrice: costController.text,
                         sku: skuController.text,
                         quantity: int.tryParse(quantityController.text) ?? 0,
-                        reorder_level:
-                            int.tryParse(reorderController.text) ?? 0,
+                        reorderLevel: int.tryParse(reorderController.text) ?? 0,
                         description: descriptionController.text,
                       ),
                     );
@@ -250,7 +248,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final businessId = ref.read(loginNotifierProvider).value?.business_id;
+      final businessId = ref.read(loginNotifierProvider).value?.businessId;
 
       if (businessId != null) {
         ref.read(productNotifierProvider.notifier).fetchProducts(businessId);
@@ -330,8 +328,8 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                       final product = products[index];
 
                       final hasImage =
-                          product.image_url != null &&
-                          product.image_url!.isNotEmpty;
+                          product.imageUrl != null &&
+                          product.imageUrl!.isNotEmpty;
 
                       return Card(
                         clipBehavior: Clip.antiAlias,
@@ -345,7 +343,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                                 children: [
                                   hasImage
                                       ? Image.network(
-                                          product.image_url!,
+                                          product.imageUrl!,
                                           fit: BoxFit.cover,
                                           errorBuilder:
                                               (context, error, stackTrace) {
@@ -421,7 +419,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Rs. ${product.unit_price.toStringAsFixed(2)}',
+                                    'Rs. ${product.unitPrice.toStringAsFixed(2)}',
                                   ),
                                   Text(
                                     'Stock: ${product.quantity}',

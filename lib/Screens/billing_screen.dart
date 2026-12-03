@@ -77,27 +77,25 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
         .toList();
     final paidRevenue = paidInvoices.fold<double>(
       0,
-      (total, invoice) => total + invoice.order.total_amount,
+      (total, invoice) => total + invoice.order.totalAmount,
     );
     final outstanding = pendingInvoices.fold<double>(
       0,
-      (total, invoice) => total + invoice.order.total_amount,
+      (total, invoice) => total + invoice.order.totalAmount,
     );
-    final visibleInvoices =
-        invoices.where((invoice) {
-            final matchesFilter =
-                _filter == 'All' ||
-                (_filter == 'Paid' && invoice.isPaid) ||
-                (_filter == 'Pending' && !invoice.isPaid);
-            final order = invoice.order;
-            final matchesSearch =
-                _search.isEmpty ||
-                order.id.toString().contains(_search) ||
-                (order.customer_name ?? '').toLowerCase().contains(_search) ||
-                (order.counter_number ?? '').toLowerCase().contains(_search);
-            return matchesFilter && matchesSearch;
-          }).toList()
-          ..sort((a, b) => b.order.order_date.compareTo(a.order.order_date));
+    final visibleInvoices = invoices.where((invoice) {
+      final matchesFilter =
+          _filter == 'All' ||
+          (_filter == 'Paid' && invoice.isPaid) ||
+          (_filter == 'Pending' && !invoice.isPaid);
+      final order = invoice.order;
+      final matchesSearch =
+          _search.isEmpty ||
+          order.id.toString().contains(_search) ||
+          (order.customerName ?? '').toLowerCase().contains(_search) ||
+          (order.counterNumber ?? '').toLowerCase().contains(_search);
+      return matchesFilter && matchesSearch;
+    }).toList()..sort((a, b) => b.order.orderDate.compareTo(a.order.orderDate));
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FA),
@@ -157,7 +155,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
                     color: const Color(0xFF3478F6),
                     value: '${invoices.length}',
                     label: 'Total Billings',
-                    corner: '${invoices.length.toString().padLeft(2, '0')}',
+                    corner: invoices.length.toString().padLeft(2, '0'),
                   ),
                   _BillingStat(
                     icon: Icons.check_circle_outline,
@@ -317,10 +315,10 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
                           ),
                           const SizedBox(height: 5),
                           Text(
-                            order.customer_name ??
-                                (order.counter_number == null
+                            order.customerName ??
+                                (order.counterNumber == null
                                     ? 'Customer'
-                                    : 'Counter ${order.counter_number}'),
+                                    : 'Counter ${order.counterNumber}'),
                             style: const TextStyle(color: Color(0xFF718096)),
                           ),
                           const SizedBox(height: 12),
@@ -328,14 +326,14 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  '${order.order_date.day}/${order.order_date.month}/${order.order_date.year}',
+                                  '${order.orderDate.day}/${order.orderDate.month}/${order.orderDate.year}',
                                   style: const TextStyle(
                                     color: Color(0xFF718096),
                                   ),
                                 ),
                               ),
                               Text(
-                                'Rs. ${order.total_amount.toStringAsFixed(2)}',
+                                'Rs. ${order.totalAmount.toStringAsFixed(2)}',
                                 style: const TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w600,

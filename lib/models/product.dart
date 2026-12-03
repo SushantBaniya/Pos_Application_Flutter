@@ -2,18 +2,18 @@ class ProductResponse {
   final int id;
   final String name;
   final int? category;
-  final double unit_price;
-  final String? cost_price;
+  final double unitPrice;
+  final String? costPrice;
   final String? sku;
-  final int business_id;
+  final int businessId;
   final int quantity;
-  final int reorder_level;
-  final bool is_low_stock;
+  final int reorderLevel;
+  final bool isLowStock;
   final String? description;
-  final image_url;
-  final String? image_public_id;
-  final DateTime is_created_at;
-  final DateTime is_updated_at;
+  final String? imageUrl;
+  final String? imagePublicId;
+  final DateTime isCreatedAt;
+  final DateTime isUpdatedAt;
 
   static double _toDouble(dynamic value) {
     if (value is int) {
@@ -35,18 +35,18 @@ class ProductResponse {
     required this.id,
     required this.name,
     required this.category,
-    required this.unit_price,
-    required this.cost_price,
+    required this.unitPrice,
+    required this.costPrice,
     required this.sku,
-    required this.business_id,
+    required this.businessId,
     required this.quantity,
-    required this.reorder_level,
-    required this.is_low_stock,
+    required this.reorderLevel,
+    required this.isLowStock,
     required this.description,
-    required this.image_url,
-    required this.image_public_id,
-    required this.is_created_at,
-    required this.is_updated_at,
+    required this.imageUrl,
+    required this.imagePublicId,
+    required this.isCreatedAt,
+    required this.isUpdatedAt,
   });
 
   factory ProductResponse.fromJson(Map<String, dynamic> json) {
@@ -58,52 +58,52 @@ class ProductResponse {
       id: productJson['id'] as int,
       name: productJson['product_name'] as String,
       category: productJson['category'] as int?,
-      unit_price: _toDouble(productJson['unit_price']),
-      cost_price: _toNullableString(productJson['cost_price']),
+      unitPrice: _toDouble(productJson['unit_price']),
+      costPrice: _toNullableString(productJson['cost_price']),
       sku: _toNullableString(productJson['sku']),
-      business_id: productJson['business_id'] as int,
+      businessId: productJson['business_id'] as int,
       quantity: productJson['quantity'] as int,
-      reorder_level: productJson['reorder_level'] as int,
-      is_low_stock: productJson['is_low_stock'] as bool,
+      reorderLevel: productJson['reorder_level'] as int,
+      isLowStock: productJson['is_low_stock'] as bool,
       description: _toNullableString(productJson['description']),
-      image_url: _toNullableString(productJson['image_url']),
-      image_public_id: _toNullableString(productJson['image_public_id']),
-      is_created_at: DateTime.parse(productJson['is_created_at'] as String),
-      is_updated_at: DateTime.parse(productJson['is_updated_at'] as String),
+      imageUrl: _toNullableString(productJson['image_url']),
+      imagePublicId: _toNullableString(productJson['image_public_id']),
+      isCreatedAt: DateTime.parse(productJson['is_created_at'] as String),
+      isUpdatedAt: DateTime.parse(productJson['is_updated_at'] as String),
     );
   }
 }
 
 class ProductRequest {
-  final String product_name;
+  final String productName;
   final int category;
-  final double unit_price;
-  final String? cost_price;
+  final double unitPrice;
+  final String? costPrice;
   final String? sku;
   final int quantity;
-  final int? reorder_level;
+  final int? reorderLevel;
   final String? description;
 
   ProductRequest({
-    required this.product_name,
+    required this.productName,
     required this.category,
-    required this.unit_price,
-    this.cost_price,
+    required this.unitPrice,
+    this.costPrice,
     this.sku,
     required this.quantity,
-    this.reorder_level,
+    this.reorderLevel,
     this.description,
   });
 
   Map<String, dynamic> toJson() {
     return {
-      'product_name': product_name,
+      'product_name': productName,
       'category': category,
-      'unit_price': unit_price,
-      'cost_price': cost_price,
+      'unit_price': unitPrice,
+      'cost_price': costPrice,
       'sku': sku,
       'quantity': quantity,
-      'reorder_level': reorder_level,
+      'reorder_level': reorderLevel,
       'description': description,
     };
   }
@@ -111,20 +111,20 @@ class ProductRequest {
 
 class ProductImageResponse {
   final String message;
-  final String image_url;
-  final String image_public_id;
+  final String imageUrl;
+  final String imagePublicId;
 
   ProductImageResponse({
     required this.message,
-    required this.image_url,
-    required this.image_public_id,
+    required this.imageUrl,
+    required this.imagePublicId,
   });
 
   factory ProductImageResponse.fromJson(Map<String, dynamic> json) {
     return ProductImageResponse(
       message: json['message'] as String,
-      image_url: json['image_url'] as String,
-      image_public_id: json['image_public_id'] as String,
+      imageUrl: json['image_url'] as String,
+      imagePublicId: json['image_public_id'] as String,
     );
   }
 }

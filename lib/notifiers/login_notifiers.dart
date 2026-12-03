@@ -55,8 +55,8 @@ class SignupNotifier extends AsyncNotifier<SignupResponse?> {
         username: username,
         email: email,
         password: password,
-        phone_number: phone,
-        business_name: businessName,
+        phoneNumber: phone,
+        businessName: businessName,
       );
       final authService = ref.read(authServiceProvider);
       final response = await authService.signup(request);

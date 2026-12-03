@@ -42,7 +42,7 @@ class _NavBarState extends ConsumerState<NavBar> {
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> _widgetOptions = <Widget>[
+    final List<Widget> widgetOptions = <Widget>[
       const HomeScreen(),
       const ProductScreen(),
       const CounterScreen(),
@@ -50,7 +50,7 @@ class _NavBarState extends ConsumerState<NavBar> {
     ];
 
     return Scaffold(
-      body: Center(child: _widgetOptions.elementAt(_selectedIndex)),
+      body: Center(child: widgetOptions.elementAt(_selectedIndex)),
       bottomNavigationBar: BottomNavigationBar(
         items: const <BottomNavigationBarItem>[
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
@@ -92,7 +92,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final businessId = ref.read(loginNotifierProvider).value?.business_id;
+      final businessId = ref.read(loginNotifierProvider).value?.businessId;
       if (businessId != null) {
         ref.read(productNotifierProvider.notifier).fetchProducts(businessId);
         setState(() {
@@ -110,14 +110,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final lowStockProducts = products
         .where(
           (product) =>
-              product.is_low_stock || product.quantity <= product.reorder_level,
+              product.isLowStock || product.quantity <= product.reorderLevel,
         )
         .toList();
     final inventoryValue = products.fold<double>(
       0,
       (total, product) =>
           total +
-          ((double.tryParse(product.cost_price ?? '') ?? product.unit_price) *
+          ((double.tryParse(product.costPrice ?? '') ?? product.unitPrice) *
               product.quantity),
     );
     final now = DateTime.now();
@@ -157,13 +157,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             final currentMonthOrders = orders
                 .where(
                   (item) =>
-                      item.order.order_date.year == now.year &&
-                      item.order.order_date.month == now.month,
+                      item.order.orderDate.year == now.year &&
+                      item.order.orderDate.month == now.month,
                 )
                 .toList();
             final sales = currentMonthOrders.fold<double>(
               0,
-              (total, item) => total + item.order.total_amount,
+              (total, item) => total + item.order.totalAmount,
             );
             final pendingCount = orders
                 .where(
@@ -171,9 +171,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       (item.order.status ?? '').toLowerCase() == 'pending',
                 )
                 .length;
-            final recentOrders = [
-              ...orders,
-            ]..sort((a, b) => b.order.order_date.compareTo(a.order.order_date));
+            final recentOrders = [...orders]
+              ..sort((a, b) => b.order.orderDate.compareTo(a.order.orderDate));
             return SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
               child: Column(
@@ -369,7 +368,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        order.customer_name ??
+                                        order.customerName ??
                                             'Order #${order.id}',
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w600,
@@ -388,7 +387,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   ),
                                 ),
                                 Text(
-                                  'Rs. ${order.total_amount.toStringAsFixed(2)}',
+                                  'Rs. ${order.totalAmount.toStringAsFixed(2)}',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -488,7 +487,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          final businessId = ref.read(loginNotifierProvider).value?.business_id;
+          final businessId = ref.read(loginNotifierProvider).value?.businessId;
           if (businessId == null) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
@@ -656,7 +655,7 @@ class _AddProductState extends ConsumerState<AddProduct> {
                               return DropdownMenuItem<int>(
                                 value: counter.id,
                                 child: Text(
-                                  counter.counter_number?.toString() ??
+                                  counter.counterNumber?.toString() ??
                                       'Unknown Counter',
                                 ),
                               );
@@ -675,7 +674,7 @@ class _AddProductState extends ConsumerState<AddProduct> {
                     final businessId = ref
                         .read(loginNotifierProvider)
                         .value
-                        ?.business_id;
+                        ?.businessId;
                     if (businessId == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
@@ -768,7 +767,7 @@ class _AddCartState extends ConsumerState<AddCart> {
     final productsById = {for (final product in products) product.id: product};
     final cartTotal = cart.entries.fold<double>(0.0, (total, entry) {
       final product = productsById[entry.key];
-      return total + (product?.unit_price ?? 0.0) * entry.value;
+      return total + (product?.unitPrice ?? 0.0) * entry.value;
     });
     final orderState = ref.watch(orderNotifierProvider);
     final adState = ref.watch(rewardedAdProvider);
@@ -864,13 +863,13 @@ class _AddCartState extends ConsumerState<AddCart> {
                                           children: [
                                             Expanded(
                                               child:
-                                                  (product.image_url ?? '')
+                                                  (product.imageUrl ?? '')
                                                       .isEmpty
                                                   ? const Icon(
                                                       Icons.inventory_2,
                                                     )
                                                   : Image.network(
-                                                      product.image_url ?? '',
+                                                      product.imageUrl ?? '',
                                                       errorBuilder: (_, _, _) =>
                                                           const Icon(
                                                             Icons.inventory_2,
@@ -879,7 +878,7 @@ class _AddCartState extends ConsumerState<AddCart> {
                                             ),
                                             Text(product.name),
                                             Text(
-                                              'Rs. ${product.unit_price.toStringAsFixed(2)}',
+                                              'Rs. ${product.unitPrice.toStringAsFixed(2)}',
                                             ),
                                           ],
                                         ),
@@ -924,10 +923,10 @@ class _AddCartState extends ConsumerState<AddCart> {
                                         dense: true,
                                         title: Text(product.name),
                                         subtitle: Text(
-                                          '${entry.value} x Rs. ${product.unit_price.toStringAsFixed(2)}',
+                                          '${entry.value} x Rs. ${product.unitPrice.toStringAsFixed(2)}',
                                         ),
                                         trailing: Text(
-                                          'Rs. ${(product.unit_price * entry.value).toStringAsFixed(2)}',
+                                          'Rs. ${(product.unitPrice * entry.value).toStringAsFixed(2)}',
                                         ),
                                       );
                                     }).toList(),
@@ -1003,7 +1002,7 @@ class _AddCartState extends ConsumerState<AddCart> {
                                   final businessId = ref
                                       .read(loginNotifierProvider)
                                       .value
-                                      ?.business_id;
+                                      ?.businessId;
                                   if (businessId == null) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
@@ -1032,9 +1031,9 @@ class _AddCartState extends ConsumerState<AddCart> {
                                       .read(orderNotifierProvider.notifier)
                                       .createOrder(
                                         OrderRequest(
-                                          customer_id: orderTarget.customerId,
-                                          counter_id: orderTarget.counterId,
-                                          total_amount: cartTotal,
+                                          customerId: orderTarget.customerId,
+                                          counterId: orderTarget.counterId,
+                                          totalAmount: cartTotal,
                                           tax: 0.0,
                                           discount: 0.0,
                                           items: items,

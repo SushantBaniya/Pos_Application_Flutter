@@ -3,7 +3,7 @@ import 'package:drift/drift.dart';
 import 'app_database.dart';
 import 'tables/product_table.dart';
 
-part 'product_DAO.g.dart';
+part 'product_dao.g.dart';
 
 @DriftAccessor(tables: [Products])
 class ProductDao extends DatabaseAccessor<AppDatabase> with _$ProductDaoMixin {

@@ -38,13 +38,13 @@ class LoginRequest {
 class LoginResponse {
   final String message;
   final Tokens tokens;
-  final int business_id;
+  final int businessId;
   final User? user;
 
   LoginResponse({
     required this.message,
     required this.tokens,
-    required this.business_id,
+    required this.businessId,
     this.user,
   });
 
@@ -52,7 +52,7 @@ class LoginResponse {
     return LoginResponse(
       message: json['message'] as String,
       tokens: Tokens.fromJson(json['tokens'] as Map<String, dynamic>),
-      business_id: json['business_id'] as int,
+      businessId: json['business_id'] as int,
       user: json['user'] is Map<String, dynamic>
           ? User.fromJson(json['user'] as Map<String, dynamic>)
           : null,
